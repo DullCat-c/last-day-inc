@@ -1,0 +1,60 @@
+name: Publish signed game
+on:
+  push:
+    branches: [downloads]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-downloads
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.repository == 'DullCat-c/last-day-inc'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Verify files and source commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init -q
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth 1 origin "$GITHUB_SHA" main
+          git checkout -q --detach "$GITHUB_SHA"
+          src=$(cat source.txt)
+          [[ "$src" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$(git rev-parse origin/main)" == "$src" ]]
+          sha256sum --check --strict SHA256SUMS.txt
+          git show "$src:desktop/release.pub.xml" > public.xml
+          git show "$src:package.json" > package.json
+          python3 - <<'PY'
+          import base64, hashlib, json, re, xml.etree.ElementTree as ET
+          from pathlib import Path
+          from cryptography.hazmat.primitives.asymmetric import rsa, padding
+          from cryptography.hazmat.primitives import hashes
+          m = json.loads(Path("update.json").read_bytes())
+          v = m["version"]
+          assert v == json.loads(Path("package.json").read_bytes())["version"]
+          assert re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", v)
+          data = Path("LastDayInc-win-x64.exe").read_bytes()
+          assert m["size"] == len(data) and m["sha256"] == hashlib.sha256(data).hexdigest()
+          root = ET.parse("public.xml")
+          def number(key):
+              return int.from_bytes(base64.b64decode(root.findtext(key)), "big")
+          pub = rsa.RSAPublicNumbers(number("Exponent"), number("Modulus")).public_key()
+          message = f"LastDayInc-win-x64\n{v}\n{len(data)}\n{m['sha256']}"
+          pub.verify(base64.b64decode(m["signature"]), message.encode("ascii"), padding.PKCS1v15(), hashes.SHA256())
+          PY
+      - name: Publish release from verified files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="v$(jq -r .version update.json)"
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$(cat source.txt)" \
+            --title "《这公司迟早要完》$tag · Windows 自动更新" --notes-file README.md \
+            LastDayInc-win-x64.exe LastDayInc.html update.json SHA256SUMS.txt
