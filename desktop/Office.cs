@@ -12,7 +12,7 @@ using Microsoft.Web.WebView2.WinForms;
 
 [assembly: AssemblyTitle("这公司迟早要完")]
 [assembly: AssemblyProduct("这公司迟早要完")]
-[assembly: AssemblyVersion("1.5.0.0")]
+[assembly: AssemblyVersion("1.5.1.0")]
 
 static class Launcher {
     internal static string Data;

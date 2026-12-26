@@ -8,8 +8,9 @@
 
 这是一款中文 3D 单机挂机经营游戏。新公司从零员工开始，老板自己接下第一单。你可以慢慢招人、租工作室、投资项目，也可以从茶水间的聊天里发现大家对加班制度的真实想法。
 
-## 下载与自动更新 · v1.5.0
+## 下载与自动更新 · v1.5.1
 
+- **备用下载** 如果发布页能打开、附件却下载失败，请前往[下载分支](https://github.com/DullCat-c/last-day-inc/tree/downloads)。从 v1.5.1 起，更新器遇到网络错误会自动尝试这个分支，使用相同的签名与文件校验规则。支持 Windows 代理和 HTTPS_PROXY 指定的 HTTP 代理，NO_PROXY 可填写要直连的域名。
 - **Windows x64** 下载 LastDayInc-win-x64.exe，放在有写入权限的文件夹里，双击运行。需要 WebView2 和 WebGL 2。旧版用户需手动下载一次，正常退出原游戏后打开新版。Windows 版的三份存档保存在当前用户的 LastDayInc 目录，换版本继续使用。
 - Windows 版默认在启动时向本仓库的 GitHub Releases 查询正式版。发现新版后会在后台下载，验证清单签名、文件长度、SHA-256 和文件版本。正常退出并保存成功后，程序会替换自身，在同一目录留下带版本号的 .bak 备份。也可以在「设置与存档」里点「保存并重启」、关闭自动更新或手动检查。网络异常或校验失败不会阻止离线经营。游戏存档不会上传到 GitHub。
 - **离线网页** 下载 LastDayInc.html，用 Edge 或 Chrome 打开。网页版单独保存三个存档，和 Windows 版互不相通。浏览器无法自动改写本地文件，升级时请关掉旧页面，用新文件替换原路径的 HTML，再用相同浏览器打开。
@@ -103,8 +104,9 @@ node tests/social-play.js game.html
 
 1. 更新 package.json 和锁文件、desktop/Office.cs 中的程序集版本，以及 src/support.js 中展示的版本号。先运行 npm ci 和 npm test。
 2. 维护者在保留原签名密钥的 Windows 用户环境中运行下列命令。签名密钥存于 Windows CSP，仓库仅包含发布公钥。请避免将私钥或账号凭据加入仓库。换机前应备份原签名密钥，已有客户端不信任新生成的公钥。
-3. 为对应提交创建同版本的 v 开头标签，上传 dist 中对应版本目录内的 LastDayInc-win-x64.exe、LastDayInc.html、update.json 和 SHA256SUMS.txt，再将 Release 发布为最新正式版。附件名应保持不变。
-4. 脚本测试会在独立目录运行升级用例、拒绝篡改的清单与包，检查旧文件备份并启动新程序。发布后使用 -Live 从公开下载地址复验。
+3. 运行下方升级测试。它会在独立目录验证损坏的清单和包能否被拒绝，再检查旧文件备份并启动新程序。将测试通过的源码提交到 main。
+4. 在单独的工作目录检出 downloads 分支。把 dist 中对应版本的 LastDayInc-win-x64.exe、LastDayInc.html、update.json 和 SHA256SUMS.txt 覆盖到分支根目录，在 source.txt 中填入 main 的 40 位提交号，更新该分支的 README.md 作为发布说明。保留分支中的 .github 和 .gitattributes，一次性提交这些改动并推送。
+5. downloads 上的 GitHub Actions 会核对源码、版本、校验值和清单签名，再为源码提交创建标签和正式版并上传四个附件。分支推送后备用地址立即可用，推送前务必完成本地测试。发布成功后回到源代码目录，使用 -Live 从公开下载地址复验。
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File desktop/Release.ps1

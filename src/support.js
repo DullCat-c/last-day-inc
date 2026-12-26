@@ -8,12 +8,12 @@ const btn=(k,t,alt=false)=>'<button class="'+(alt?'ghost':'')+'" data-go="'+k+'"
 const row=(name,txt,end='',art='')=>'<div class="setrow">'+(art?pic(art,40):'')+'<div><b>'+name+'</b><small>'+txt+'</small></div>'+end+'</div>'
 export function updateRow(g){
  const u=g.updates,link='https://github.com/DullCat-c/last-day-inc/releases/latest'
- if(!globalThis.chrome?.webview||location.origin!=='https://office.localhost')return row('单文件版 · v1.5.0','网页离线运行。下载新版后，关闭旧页面并在原路径替换文件。','<a class="versionLink" href="'+link+'" target="_blank" rel="noopener noreferrer">下载新版</a>','projects')
+ if(!globalThis.chrome?.webview||location.origin!=='https://office.localhost')return row('单文件版 · v1.5.1','网页离线运行。下载新版后，关闭旧页面并在原路径替换文件。','<a class="versionLink" href="'+link+'" target="_blank" rel="noopener noreferrer">下载新版</a>','projects')
  const busy=u?.phase==='checking'||u?.phase==='downloading'
  const ready=u?.phase==='ready'
  const label=ready&&!u.auto?'新版已就绪。自动更新已关闭，仅在选择重启时安装。':u?.label||'正在连接桌面更新服务…'
  const buttons=u?btn('updateAuto','自动更新 · '+(u.auto?'开':'关'),true)+btn('updatePage','发布页',true)+(ready?btn('updateNow','保存并重启'):busy?'<span class="versionLink">请稍候</span>':btn('updateCheck','检查更新')):''
- return row('Windows 版 · v'+esc(u?.version||'1.5.0'),esc(label),buttons,'projects')
+ return row('Windows 版 · v'+esc(u?.version||'1.5.1'),esc(label),buttons,'projects')
 }
 export function support(g,key,arg,sound){
  if(key==='settings'){

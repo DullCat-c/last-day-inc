@@ -14,10 +14,17 @@ class TestClient {
     static int Main(string[] args){
         try{
             var live=args[0]=="--live";
-            var cancel=new CancellationTokenSource(TimeSpan.FromSeconds(90)).Token;
-            var json=live?Updates.Fetch(Updates.Manifest,16384,cancel).GetAwaiter().GetResult():File.ReadAllBytes(Path.Combine(args[0],"update.json"));
+            var cancel=new CancellationTokenSource(TimeSpan.FromSeconds(240)).Token;
+            var github=new Uri(Updates.Manifest);
+            var proxy=Updates.EnvironmentProxy("http://localhost:3128","localhost,.githubusercontent.com,other.example.org");
+            Require(proxy.GetProxy(github).Port==3128&&proxy.IsBypassed(new Uri(Updates.Mirror)),"proxy rules");
+            Require(Updates.EnvironmentProxy(null,null)==null&&Updates.EnvironmentProxy("http://localhost:3128","*").IsBypassed(github),"system proxy defaults");
+            Require(Updates.Allowed(new Uri(Updates.Mirror+Updates.Asset))&&Updates.Allowed(new Uri(Updates.Mirror+"update.json"))
+                &&!Updates.Allowed(new Uri(Updates.Mirror+"unrelated.exe")),"mirror path restrictions");
+            Action mirror=()=>Console.WriteLine("Using GitHub downloads mirror.");
+            var json=live?Updates.Fetch(Updates.Manifest,16384,cancel,mirror).GetAwaiter().GetResult():File.ReadAllBytes(Path.Combine(args[0],"update.json"));
             var m=Updates.Parse(json);
-            var data=live?Updates.Fetch(Updates.PackageUrl(m),m.size,cancel).GetAwaiter().GetResult():File.ReadAllBytes(Path.Combine(args[0],Updates.Asset));
+            var data=live?Updates.Fetch(Updates.PackageUrl(m),m.size,cancel,mirror).GetAwaiter().GetResult():File.ReadAllBytes(Path.Combine(args[0],Updates.Asset));
             Updates.Validate(m,data);
             Require(Updates.Newer(m,"1.4.0")&&!Updates.Newer(m,m.version)&&!Updates.Newer(m,"80.0.0"),"version gates");
             Require(!Updates.Allowed(new Uri("http://github.com/"))&&!Updates.Allowed(new Uri("https://github.com.example.org/")),"redirect restrictions");
