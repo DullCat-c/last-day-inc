@@ -1,5 +1,4 @@
-* text=auto eol=lf
-*.cmd text eol=crlf
-*.ico binary
-*.jpg binary
-*.png binary
+*.exe binary
+*.html binary
+*.json binary
+SHA256SUMS.txt binary
